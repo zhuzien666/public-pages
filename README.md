@@ -17,3 +17,4 @@
 |---|---|
 | [rwp-newdrug-2026](rwp-newdrug-2026/) | 新药闯三关：三个候选课题（选题会互动网页） |
 | [rwp-physics-2026](rwp-physics-2026/) | 从地面飞到火星：三个候选课题（选题会互动网页） |
+| [maui-roadbook-2026](maui-roadbook-2026/) | Maui 六天互动路线 |
