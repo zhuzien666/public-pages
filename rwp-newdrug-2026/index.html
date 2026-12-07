@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>新药闯三关</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* VOICE: 跟一个聪明的高中生边玩边聊，短句，少说教
+   IDEA: 一颗胶囊的闯关游戏：实验室出发，过三道关才到病人手里
+   PICTURE: 首屏胶囊沿路线跑、经过关口时关口亮起；每关一个能上手的玩具（地图、信封、账单）
+   COLOUR and TYPE: 白底深墨；关口色 青绿 / 靛蓝 / 珊瑚；Noto Serif SC 标题 + Noto Sans SC 正文
+   LAYOUT: 每关一个全宽色带：两三句故事 → 大玩具 → 一句“真实研究里”；最后一题一题的小测 */
+:root{color-scheme:light dark;
+--bg:light-dark(#FCFCFA,#11171E);--ink:light-dark(#15202B,#E8ECEF);--soft:light-dark(#56616C,#A9B4BE);
+--panel:light-dark(#FFFFFF,#19212B);--line:light-dark(#DFE3E7,#2C3642);--land:light-dark(#EEF1EC,#1E2830);--env:light-dark(#D8DCEC,#2E3550);
+--a:light-dark(#0F7C74,#4FC7BC);--b:light-dark(#3949AB,#8C9EFF);--c:light-dark(#C9482C,#FF8A6E);
+--abg:light-dark(#E7F3F1,#13262A);--bbg:light-dark(#ECEEF9,#191E33);--cbg:light-dark(#FCEDE8,#2B1A16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 'Noto Sans SC',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Noto Serif SC',Georgia,serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900}h2{font-size:clamp(28px,3.8vw,42px)}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:62ch}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+.soft{color:var(--soft)}.note{font-size:13.5px;color:var(--soft)}
+.ga{background:var(--abg);--k:var(--a)}.gb{background:var(--bbg);--k:var(--b)}.gc{background:var(--cbg);--k:var(--c)}
+.gate{border-top:1px solid var(--line)}
+.kicker{font-weight:700;color:var(--k);margin-bottom:8px}
+.story{font-size:18px;margin-top:14px}
+.toy{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,30px);margin-top:26px;box-shadow:0 10px 30px -18px rgba(0,0,0,.25)}
+.toy h3{font-size:21px}
+.real{display:flex;gap:14px;align-items:flex-start;margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px dashed var(--k)}
+.real b{color:var(--k)}
+.role{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:20px;background:var(--k);color:light-dark(#fff,#111);font-weight:700;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:inherit;cursor:pointer}
+.opt{font-size:15px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:transform .15s}
+.opt:active{transform:scale(.96)}
+.opt[aria-pressed=true],.go{background:var(--k);border-color:var(--k);color:light-dark(#fff,#111)}
+.go{font-weight:700;border:0}
+.opt:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--k);outline-offset:2px}
+.sl{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:12px;align-items:center;margin:4px 0}
+.sl label{font-size:15px;color:var(--soft)}.sl output{font-weight:700;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--k);height:34px}
+.score{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:baseline}
+.score .v{font-family:'Noto Serif SC',serif;font-size:clamp(30px,4.6vw,46px);font-weight:900;color:var(--k);line-height:1.1}
+.say{font-size:17px;margin:10px 0 0;min-height:1.7em}
+/* 路线图 */
+.route{width:100%;height:auto;display:block;margin-top:24px}
+.gt{transform-box:fill-box;transform-origin:center}
+.gt circle.glow{opacity:0}
+@keyframes ga{0%,14%,28%,100%{opacity:0}18%,24%{opacity:.5}}
+@keyframes gb{0%,38%,52%,100%{opacity:0}42%,48%{opacity:.5}}
+@keyframes gc{0%,62%,76%,100%{opacity:0}66%,72%{opacity:.5}}
+#gA .glow{animation:ga 10s infinite}#gB .glow{animation:gb 10s infinite}#gC .glow{animation:gc 10s infinite}
+.route a{cursor:pointer}
+/* 地图 */
+.map{width:100%;height:auto;display:block;touch-action:manipulation;cursor:crosshair;border-radius:14px}
+.map .dot{transition:fill .35s}
+.map .dot.in{fill:var(--a)}.map .dot.out{fill:light-dark(#C9CED3,#46525E)}
+.map .ring{fill:var(--a);fill-opacity:.1;stroke:var(--a);stroke-opacity:.5;transition:r .3s}
+.map .ring.u{fill:var(--c);stroke:var(--c)}.map .ring.p{fill:var(--b);stroke:var(--b)}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.4)}to{transform:scale(1)}}
+.pin{transform-box:fill-box;transform-origin:center bottom;animation:pop .45s ease-out both}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+/* 信封 */
+.ebox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.envs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;perspective:600px}
+.env{aspect-ratio:1.4;border-radius:5px;background:light-dark(#D8DCEC,#2E3550);position:relative;transform-style:preserve-3d}
+.env::after{content:"";position:absolute;inset:0;border-radius:5px;background:linear-gradient(160deg,transparent 48%,light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08)) 50%,transparent 52%),linear-gradient(20deg,transparent 48%,light-dark(rgba(0,0,0,.08),rgba(255,255,255,.08)) 50%,transparent 52%)}
+.env.open{background:var(--b);animation:flip .6s ease-out}
+.env.open::after{background:none;content:"✓";color:#fff;display:grid;place-items:center;font-weight:700;font-size:clamp(10px,1.6vw,15px)}
+@keyframes flip{from{transform:rotateY(180deg) scale(1.3)}to{transform:none}}
+.month{font-family:'Noto Serif SC',serif;font-size:clamp(40px,6vw,64px);font-weight:900;color:var(--b);line-height:1}
+.curve{width:100%;height:auto;display:block;margin-top:10px}
+.tm{width:100%;height:auto;display:block}
+@keyframes out{0%,30%{opacity:1;transform:none}45%,85%{opacity:.12;transform:translateX(-16px)}100%{opacity:1;transform:none}}
+@keyframes inn{0%,40%{opacity:0;transform:translateX(16px)}55%,90%{opacity:1;transform:none}100%{opacity:0}}
+.tm .gone{animation:out 6s infinite;transform-box:fill-box}.tm .new{animation:inn 6s infinite;transform-box:fill-box}
+/* 账单 */
+.guess .bars4{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;height:240px;align-items:end;margin-top:16px;border-bottom:2px solid var(--line)}
+.m4{display:flex;gap:6px;align-items:end;height:100%;position:relative}
+.m4 i{flex:1;min-width:0;border-radius:6px 6px 0 0;height:0;transition:height .7s cubic-bezier(.3,1.4,.5,1)}
+.m4 i.f{background:var(--soft);opacity:.45}.m4 i.s{background:var(--c)}
+.m4 span{position:absolute;bottom:-28px;left:0;right:0;text-align:center;font-size:12.5px;white-space:nowrap;color:var(--soft)}
+.m4 em{position:absolute;left:-10px;right:-10px;text-align:center;font-style:normal;font-weight:700;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .4s}
+.step{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px}
+.bucket{height:64px;border-radius:12px;background:var(--line);position:relative;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;display:flex;transition:width .6s ease}
+.fill b{flex:1;border-right:2px solid var(--panel);background:repeating-linear-gradient(135deg,light-dark(#F2B9A9,#6B3427) 0 8px,light-dark(#F7D2C7,#552A20) 8px 16px);display:grid;place-items:center;font-size:13px;font-weight:700;color:light-dark(#7A2A18,#FFD9CE)}
+.fill b:first-child{background:var(--c);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.15)}}
+.paid{display:flex;gap:10px;flex-wrap:wrap}
+.paid div{padding:8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:15px;animation:pop .4s ease-out both}
+.paid div b{color:var(--c)}
+.chart{position:relative;height:260px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;margin-top:14px;border-bottom:2px solid var(--line);padding-bottom:0}
+.col{display:flex;gap:2px;align-items:end;height:100%}
+.col i{flex:1;height:0;border-radius:3px 3px 0 0;transition:height .5s ease}
+.col i:nth-child(1){background:var(--soft);opacity:.5}.col i:nth-child(2){background:var(--c)}
+.bud{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);transition:bottom .4s}
+.bud span{position:absolute;right:0;top:-24px;font-size:13px;background:var(--panel);padding:0 4px}
+.mlab{white-space:nowrap;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:12.5px;color:var(--soft);text-align:center;margin-top:4px}
+/* 小测 */
+.quiz{max-width:720px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:20px;animation:slide .35s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.qcard .opt{display:block;width:100%;text-align:left;margin-top:10px;padding:10px 18px;min-height:52px;border-radius:14px;line-height:1.5}
+.qcard .opt:hover{border-color:var(--ink)}
+.prog{display:flex;gap:6px;margin-bottom:12px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--ink)}
+.res{border-radius:20px;padding:28px;color:#fff;animation:slide .4s ease-out}
+.res h2{color:#fff}.res p{color:#fff;opacity:.92}
+footer{font-size:13.5px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:760px){.ebox{grid-template-columns:minmax(0,1fr)}.sl{grid-template-columns:minmax(0,1fr) 5em}.sl label{grid-column:1/-1}.guess .bars4{height:190px}.chart{height:200px}.mlab span:nth-child(even),.m4:nth-child(even) span{visibility:hidden}.m4 em{display:none}.m4:last-child em{display:block}.mlab{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>一颗新药，要闯几关才能到病人手里？</h1>
+<p class="soft" style="font-size:18px;margin-top:14px">设想一下：爷爷的医生提到，有一种新药也许对他有用。从这一刻起，这颗药要闯过三道关，才能真正到爷爷手里。我们团队给你挑了三个课题，每个卡在一道关上。先玩一玩，看哪道关你最想弄明白。点关口可以直接跳过去。</p>
+<svg class="route" id="route" viewBox="0 0 1000 250" role="img" aria-label="路线图：一颗胶囊从实验室出发，依次经过第一关能参加试验、第二关能看到结果、第三关付得起，最后到爷爷手里">
+<path id="road" d="M80 140 C 170 60, 220 60, 270 130 S 400 210, 500 130 S 640 50, 730 130 S 860 200, 920 140" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
+<path d="M80 140 C 170 60, 220 60, 270 130 S 400 210, 500 130 S 640 50, 730 130 S 860 200, 920 140" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/>
+<g><rect x="20" y="112" width="104" height="58" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><path d="M50 128h14v10l8 18H42l8-18z" fill="none" stroke="var(--soft)" stroke-width="2.5" stroke-linejoin="round"/><text x="96" y="147" text-anchor="middle" font-size="15" fill="var(--ink)">实验室</text></g>
+<a href="#gate-a" id="gA"><g class="gt"><circle class="glow" cx="270" cy="130" r="64" fill="var(--a)"/><rect x="226" y="80" width="12" height="74" rx="4" fill="var(--a)"/><rect x="302" y="80" width="12" height="74" rx="4" fill="var(--a)"/><rect x="218" y="70" width="104" height="18" rx="6" fill="var(--a)"/><text x="270" y="84" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">第一关</text><text x="270" y="196" text-anchor="middle" font-size="16" fill="var(--a)" font-weight="700">能参加试验</text><text x="270" y="218" text-anchor="middle" font-size="13" fill="var(--soft)">课题 A</text></g></a>
+<a href="#gate-b" id="gB"><g class="gt"><circle class="glow" cx="500" cy="130" r="64" fill="var(--b)"/><rect x="456" y="80" width="12" height="74" rx="4" fill="var(--b)"/><rect x="532" y="80" width="12" height="74" rx="4" fill="var(--b)"/><rect x="448" y="70" width="104" height="18" rx="6" fill="var(--b)"/><text x="500" y="84" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">第二关</text><text x="500" y="196" text-anchor="middle" font-size="16" fill="var(--b)" font-weight="700">能看到结果</text><text x="500" y="218" text-anchor="middle" font-size="13" fill="var(--soft)">课题 B</text></g></a>
+<a href="#gate-c" id="gC"><g class="gt"><circle class="glow" cx="730" cy="130" r="64" fill="var(--c)"/><rect x="686" y="80" width="12" height="74" rx="4" fill="var(--c)"/><rect x="762" y="80" width="12" height="74" rx="4" fill="var(--c)"/><rect x="678" y="70" width="104" height="18" rx="6" fill="var(--c)"/><text x="730" y="84" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">第三关</text><text x="730" y="196" text-anchor="middle" font-size="16" fill="var(--c)" font-weight="700">付得起</text><text x="730" y="218" text-anchor="middle" font-size="13" fill="var(--soft)">课题 C</text></g></a>
+<g><rect x="876" y="112" width="104" height="58" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><circle cx="902" cy="132" r="7" fill="none" stroke="var(--soft)" stroke-width="2.5"/><path d="M890 156c2-10 22-10 24 0" fill="none" stroke="var(--soft)" stroke-width="2.5"/><text x="946" y="147" text-anchor="middle" font-size="15" fill="var(--ink)">爷爷</text></g>
+<g id="pill"><g transform="rotate(-30)"><rect x="-20" y="-9" width="40" height="18" rx="9" fill="var(--c)"/><rect x="0" y="-9" width="20" height="18" rx="0" fill="var(--b)"/><rect x="11" y="-9" width="9" height="18" rx="9" fill="var(--b)"/><rect x="-14" y="-5" width="10" height="4" rx="2" fill="#fff" opacity=".6"/></g>
+<animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.22;0.22;0.5;0.5;0.78;0.78;1;1" keyTimes="0;0.16;0.26;0.4;0.5;0.64;0.74;0.9;1"><mpath href="#road"/></animateMotion></g>
+</svg>
+</div>
+</header>
+
+<section id="gate-a" class="band gate ga">
+<div class="wrap">
+<p class="kicker">第一关 · 课题 A</p>
+<h2>住得远，就没机会？</h2>
+<p class="story">爷爷住在一个小镇上。医生说，这个新药还没上市，想用只能去参加临床试验。可最近的试验点在三个小时车程外的大城市，而且每两周就要去复查一次。爷爷犹豫了：住得这么远，是不是就没机会了？</p>
+<div class="toy">
+<h3>玩具地图：去参加试验，你最远愿意开多远？</h3>
+<p class="soft">每个小点是一群人，青绿色的点够得着试验点，灰色的够不着。</p>
+<div class="sl"><label for="aR">最远开车距离</label><input type="range" id="aR" min="30" max="150" step="10" value="60"><output id="aRo"></output></div>
+<div class="score"><div><div class="note">够得着试验点的人</div><div class="v" id="aCov"></div></div><div id="aVs" class="say" style="margin:0"></div></div>
+<svg class="map" id="map" viewBox="0 0 800 470" role="img" aria-label="玩具地图：城市、小镇和乡村的人口点，试验点周围的圆圈表示开车能到的范围。点击地图可以放新的试验点"></svg>
+<div class="legend"><span><i style="background:var(--a)"></i>现有试验点</span><span><i style="background:var(--c)"></i>你放的</span><span><i style="background:var(--b)"></i>电脑放的</span><span><i style="background:light-dark(#C9CED3,#46525E)"></i>够不着的人</span></div>
+<p class="say" id="aSay">你手里有 3 个新试验点。点地图把它们放下去，看能多罩住多少人。</p>
+<div class="ctl"><button class="opt go" id="aPC" type="button">让电脑也放一次</button><button class="opt" id="aReset" type="button">清空重来</button></div>
+</div>
+<div class="real"><div><p style="margin:0">你知道吗，真实的美国地图上，大约有 <b>525 万人</b>离最近一个正在招人的肿瘤试验点超过 100 公里。研究要做的，就是把这张玩具地图换成真的：三千多个县、五千多个试验，再用数学保证找到最好的放法。</p><span class="role">选这个，你像个城市规划师</span></div></div>
+</div>
+</section>
+
+<section id="gate-b" class="band gate gb">
+<div class="wrap">
+<p class="kicker">第二关 · 课题 B</p>
+<h2>试验做完了，结果呢？</h2>
+<p class="story">爷爷最后没报上名。他听说那个试验去年就结束了，于是隔几天就让你帮他上网查：药到底有没有用？可网站上的结果栏一直是空的。爷爷问你：再等等，能等到吗？</p>
+<div class="toy">
+<h3>拆信封：再等两年，能拆开几个？</h3>
+<div class="ebox">
+<div>
+<p class="soft">100 个信封，每个代表一个已经结束一年、还没公布结果的试验。按快进，看接下来两年里有几个会被拆开。</p>
+<div class="ctl" id="bType"></div>
+<div class="envs" id="envs" aria-hidden="true"></div>
+</div>
+<div>
+<div class="note">又等了</div>
+<div class="month"><span id="bM">0</span> <span style="font-size:.4em">个月</span></div>
+<p class="say" id="bOpen" style="font-weight:700"></p>
+<svg class="curve" id="curve" viewBox="0 0 320 170" role="img" aria-label="还没出结果的比例随月份变化的曲线"></svg>
+<div class="ctl"><button class="opt go" id="bPlay" type="button">▶ 快进两年</button><button class="opt" id="bReset" type="button">重来</button></div>
+<p class="say" id="bSay"></p>
+</div>
+</div>
+</div>
+<div class="toy">
+<h3>一个陷阱：你觉得回头看历史，能用今天的名单吗？</h3>
+<svg class="tm" viewBox="0 0 760 230" role="img" aria-label="示意图：左边是 2021 年拍下的试验名单，右边是今天网站上的名单，有几行消失了，也多了几行">
+<g><rect x="20" y="20" width="300" height="190" rx="14" fill="var(--panel)" stroke="var(--b)" stroke-width="2"/><text x="40" y="50" font-size="17" font-weight="700" fill="var(--b)">2021 年拍下的名单</text>
+<g fill="var(--env)"><rect x="40" y="66" width="240" height="18" rx="5"/><rect x="40" y="92" width="240" height="18" rx="5"/><rect x="40" y="118" width="240" height="18" rx="5"/><rect x="40" y="144" width="240" height="18" rx="5"/><rect x="40" y="170" width="240" height="18" rx="5"/></g></g>
+<path d="M340 115h70" stroke="var(--soft)" stroke-width="3" marker-end="url(#ar)"/><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>
+<text x="375" y="100" text-anchor="middle" font-size="13" fill="var(--soft)">几年过去</text>
+<g><rect x="440" y="20" width="300" height="190" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><text x="460" y="50" font-size="17" font-weight="700" fill="var(--ink)">今天网站上的名单</text>
+<g fill="var(--env)"><rect x="460" y="66" width="240" height="18" rx="5"/><rect class="gone" x="460" y="92" width="240" height="18" rx="5"/><rect x="460" y="118" width="240" height="18" rx="5"/><rect class="gone" x="460" y="144" width="240" height="18" rx="5"/><rect x="460" y="170" width="240" height="18" rx="5"/></g>
+<rect class="new" x="460" y="92" width="240" height="18" rx="5" fill="var(--c)"/><rect class="new" x="460" y="144" width="240" height="18" rx="5" fill="var(--c)"/></g>
+</svg>
+<p>网站上的记录一直在改。几年后再去搜，有的试验被改了状态、掉出了名单，又混进来一些当年还不算数的。用今天的名单回头算“当年要等多久”，等于偷看了答案。所以研究要用 2021 年那天整个数据库的“快照”。</p>
+</div>
+<div class="real"><div><p style="margin:0">真实数据里，2021 年那天还在等结果的两万多个试验，一年后其实只有大约 <b>5%</b> 公布了。研究要算的是：已经等了多久、是什么样的试验，还有多大希望。</p><span class="role">选这个，你像个数据侦探</span></div></div>
+</div>
+</section>
+
+<section id="gate-c" class="band gate gc">
+<div class="wrap">
+<p class="kicker">第三关 · 课题 C</p>
+<h2>为什么分期账单有时候会吓人？</h2>
+<p class="story">后来新药终于上市了。爷爷参加了美国老年人医保：一年药费自己最多掏两千多美元，还能申请按月分期。爷爷 1 月开始用药，1 月就申请了分期，心想这下每个月都付得差不多了。可账单一张张寄来，好像不是这么回事……</p>
+<div class="toy guess">
+<h3>猜一猜</h3>
+<p>爷爷的新药每月要自付 $150。他 1 月开始吃，1 月就申请了分期。<br>你猜，12 月那张账单是多少？</p>
+<div class="sl"><label for="gIn">我猜 12 月要付</label><input type="range" id="gIn" min="0" max="600" step="5" value="150"><output id="gOut"></output></div>
+<div class="ctl"><button class="opt go" id="gGo" type="button">揭晓</button></div>
+<div class="bars4" id="g4"></div>
+<div style="height:30px"></div>
+<p class="say" id="gSay"></p>
+</div>
+<div class="toy">
+<h3>为什么会这样？一个月一个月看</h3>
+<p class="soft">还是爷爷每月 $150。规则很简单：没付完的钱，除以还剩几个月，这个月先付一份，剩下的往后挪。</p>
+<div class="step">
+<div class="note" id="sHead"></div>
+<div class="bucket"><div class="fill" id="sFill"></div></div>
+<p class="say" id="sSay" style="margin:0"></p>
+<div class="paid" id="sPaid"></div>
+</div>
+<div class="ctl"><button class="opt go" id="sNext" type="button">下个月 →</button><button class="opt" id="sAuto" type="button">▶ 自动播放</button><button class="opt" id="sReset" type="button">从 1 月重来</button></div>
+</div>
+<div class="toy">
+<h3>你自己调分期和不分期，比一比</h3>
+<div class="sl"><label for="cD">新药每月自付</label><input type="range" id="cD" min="50" max="700" step="25" value="300"><output id="cDo"></output></div>
+<div class="sl"><label for="cB">每月最多付得起</label><input type="range" id="cB" min="100" max="600" step="25" value="250"><output id="cBo"></output></div>
+<div class="chart" id="chart"><div class="bud" id="bud"><span id="budL"></span></div></div>
+<div class="mlab" id="mlab"></div>
+<div class="legend"><span><i style="background:var(--soft)"></i>不分期</span><span><i style="background:var(--c)"></i>1 月就分期</span></div>
+<p class="say" id="cSay"></p>
+</div>
+<div class="real"><div><p style="margin:0">药房有条规矩：一张处方自付超过 <b>600 美元</b>，就提醒病人可以分期。这条线划得好不好？什么时候分期最划算？研究会把规则写成公式，从 12 月往回推，算出最好的时机。</p><span class="role">选这个，你像个精算师</span></div></div>
+</div>
+</section>
+
+<section class="band" id="quiz">
+<div class="wrap quiz">
+<h2>你更像哪种研究者？</h2>
+<p class="soft" style="margin-top:10px">四道小测验，凭第一感觉点就行。</p>
+<div id="qBox"></div>
+</div>
+<div class="wrap quiz" style="margin-top:44px">
+<h2>下次咱们开会聊聊</h2>
+<ol style="margin-top:14px;font-size:17px">
+<li style="margin-bottom:8px">刚才哪个游戏你多玩了几次？</li>
+<li style="margin-bottom:8px">有没有哪个结果让你想问“那如果改成……呢”？</li>
+<li>写代码、画地图、翻数据、推公式，你最想练哪样？</li>
+</ol>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">地图、信封和账单都是示意，用来帮你找感觉；真实数字来自初步试点。</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)$('route').pauseAnimations();
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ===== 课题 A：玩具地图 ===== */
+const R=rng(7),gs=()=>{const u=R()||1e-9,v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const rad=a=>215+18*Math.sin(3*a+.5)+12*Math.sin(5*a+1.3)+9*Math.cos(7*a);
+const inLand=(x,y)=>{const dx=(x-400)/1.62,dy=y-235,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);return r<rad(a)-8};
+let land='';for(let i=0;i<=120;i++){const a=i/120*2*Math.PI,r=rad(a);land+=(i?'L':'M')+(400+1.62*r*Math.cos(a)).toFixed(1)+' '+(235+r*Math.sin(a)).toFixed(1)}
+const P=[];
+const add=(cx,cy,sd,n,w)=>{let k=0;while(k<n){const x=cx+gs()*sd,y=cy+gs()*sd;if(inLand(x,y)){P.push({x,y,w});k++}}};
+[[220,190,28,46,3],[560,160,24,40,3],[470,330,22,36,3],[655,300,16,20,2]].forEach(c=>add(...c));
+[[130,300,10],[330,110,10],[360,380,10],[700,180,10],[260,330,10],[600,400,10],[150,170,10]].forEach(c=>add(c[0],c[1],c[2],7,1.4));
+let k=0;while(k<120){const x=40+R()*720,y=20+R()*430;if(inLand(x,y)){P.push({x,y,w:1});k++}}
+const W=P.reduce((s,p)=>s+p.w,0);
+const base=[[225,185],[212,200],[565,158],[468,334],[476,320],[650,305]];
+let user=[],pc=[];
+const map=$('map');
+map.innerHTML=`<path d="${land}Z" fill="var(--land)" stroke="var(--line)" stroke-width="2"/><g id="rings"></g><g id="dots"></g><g id="pins"></g>`;
+$('dots').innerHTML=P.map(p=>`<circle class="dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(2.2+p.w).toFixed(1)}"/>`).join('');
+const dotEls=[...$('dots').children];
+const km=()=>+$('aR').value,px=()=>km()*0.95;
+const cover=sites=>{const r2=px()**2;let s=0;const c=P.map(p=>sites.some(([x,y])=>(p.x-x)**2+(p.y-y)**2<=r2));c.forEach((v,i)=>{if(v)s+=P[i].w});return[s/W,c]};
+const pin=(x,y,col)=>`<g class="pin"><path d="M${x} ${y}c-9-12-13-18-13-24a13 13 0 0 1 26 0c0 6-4 12-13 24z" transform="translate(0,0)" fill="${col}" stroke="var(--panel)" stroke-width="2"/><circle cx="${x}" cy="${y-24}" r="4.5" fill="var(--panel)"/></g>`;
+function sites(){const r=px();
+  $('rings').innerHTML=base.map(([x,y])=>`<circle class="ring" cx="${x}" cy="${y}" r="${r}"/>`).join('')+user.map(([x,y])=>`<circle class="ring u" cx="${x}" cy="${y}" r="${r}"/>`).join('')+pc.map(([x,y])=>`<circle class="ring p" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+  drawA()}
+function addPin(x,y,col,cls=''){$('pins').insertAdjacentHTML('beforeend',pin(x,y,col).replace('class="pin"','class="pin '+cls+'"'))}
+function drawA(){
+  const r=px();$('aRo').textContent=km()+' 公里';
+  $('rings').querySelectorAll('circle').forEach(c=>c.setAttribute('r',r));
+  const all=[...base,...user,...pc];
+  const [f,c]=cover(all);
+  dotEls.forEach((d,i)=>d.setAttribute('class','dot '+(c[i]?'in':'out')));
+  $('aCov').textContent=Math.round(f*100)+'%';
+  const b0=cover(base)[0],bu=cover([...base,...user])[0],bp=cover([...base,...pc])[0];
+  let vs='';if(user.length)vs+=`你放的 ${user.length} 个点：多罩住 <b style="color:var(--c)">${Math.round((bu-b0)*100)}%</b> 的人`;
+  if(pc.length)vs+=`${vs?'<br>':''}电脑放的：多罩住 <b style="color:var(--b)">${Math.round((bp-b0)*100)}%</b>`;
+  $('aVs').innerHTML=vs;
+}
+function greedy(n){const s=[...base],out=[];for(let j=0;j<n;j++){let best=null,bv=-1;for(const p of P){const v=cover([...s,[p.x,p.y]])[0];if(v>bv){bv=v;best=[Math.round(p.x),Math.round(p.y)]}}s.push(best);out.push(best)}return out}
+map.addEventListener('click',e=>{
+  if(user.length>=3){$('aSay').textContent='3 个都放完了。点“清空重来”可以重新摆。';return}
+  const pt=map.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(map.getScreenCTM().inverse());
+  if(!inLand(q.x,q.y))return;
+  const u=[Math.round(q.x),Math.round(q.y)];user.push(u);addPin(...u,'var(--c)');sites();
+  $('aSay').textContent=user.length<3?`还剩 ${3-user.length} 个。`:'放完了！现在让电脑也放 3 个，比比谁罩住的人多。';
+});
+$('aPC').addEventListener('click',()=>{
+  const g=greedy(3);pc=[];let i=0;$('pins').querySelectorAll('.pc').forEach(n=>n.remove());
+  const tick=()=>{const v=g[i++];pc.push(v);addPin(...v,'var(--b)','pc');sites();if(i<3)setTimeout(tick,reduce?0:550);else{
+    const b0=cover(base)[0],du=cover([...base,...user])[0]-b0,dp=cover([...base,...pc])[0]-b0;
+    $('aSay').textContent=!user.length?'电脑每次都挑“能多罩住最多人”的位置。你也放 3 个试试？':du>=dp-0.005?'你和电脑打成平手，甚至更好！你是怎么想的？':'电脑赢了。它每一步都挑能多罩住最多人的地方。真正的研究会用更强的方法，保证找到最好的放法。'}};
+  tick();
+});
+$('aReset').addEventListener('click',()=>{user=[];pc=[];$('pins').innerHTML='';base.forEach(([x,y])=>addPin(x,y,'var(--a)'));sites();$('aSay').textContent='你手里有 3 个新试验点。点地图把它们放下去，看能多罩住多少人。'});
+$('aR').addEventListener('input',drawA);
+base.forEach(([x,y])=>addPin(x,y,'var(--a)'));sites();
+
+/* ===== 课题 B：拆信封 ===== */
+const curves={all:[[0,0],[6,3.1],[12,4.7],[24,6.55]],yes:[[0,0],[6,10],[12,15.1],[24,21]],no:[[0,0],[6,1],[12,1.6],[24,2.2]]};
+const names={all:'全部试验',yes:'受 FDA 监管的药',no:'不受 FDA 监管的'};
+const cum=(c,m)=>{for(let i=1;i<c.length;i++)if(m<=c[i][0]){const[a,b]=[c[i-1],c[i]];return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0])}return c[c.length-1][1]};
+let bt='all',bm=0,timer=null;
+const order=[...Array(100).keys()];{const r=rng(3);for(let i=99;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+$('envs').innerHTML='<div class="env"></div>'.repeat(100);const envs=[...$('envs').children];
+function typeBtns(){const box=$('bType');box.innerHTML='';Object.entries(names).forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=l;b.setAttribute('aria-pressed',String(v===bt));b.onclick=()=>{bt=v;resetB();typeBtns()};box.appendChild(b)})}
+function drawB(){
+  const n=Math.round(cum(curves[bt],bm));
+  order.forEach((e,i)=>{const o=i<n;if(o!==envs[e].classList.contains('open'))envs[e].classList.toggle('open',o)});
+  $('bM').textContent=bm;$('bOpen').textContent=`拆开了 ${n} 个，还有 ${100-n} 个没动静`;
+  const x=m=>46+m/24*264,y=v=>15+(100-v)/30*130;
+  let s=`<line x1="46" x2="310" y1="${y(100)}" y2="${y(100)}" stroke="var(--line)"/><line x1="46" x2="310" y1="${y(70)}" y2="${y(70)}" stroke="var(--line)"/>
+  <text x="40" y="${y(100)+4}" font-size="11" text-anchor="end" fill="var(--soft)">100%</text><text x="40" y="${y(70)+4}" font-size="11" text-anchor="end" fill="var(--soft)">70%</text>
+  <text x="46" y="166" font-size="11" fill="var(--soft)">0</text><text x="310" y="166" font-size="11" text-anchor="end" fill="var(--soft)">24 个月</text><text x="178" y="166" font-size="11" text-anchor="middle" fill="var(--soft)">还没出结果的比例</text>`;
+  const pts=[];for(let m=0;m<=bm;m++)pts.push(x(m).toFixed(1)+','+y(100-cum(curves[bt],m)).toFixed(1));
+  s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--b)" stroke-width="3" stroke-linejoin="round"/>`;
+  if(bm)s+=`<circle cx="${x(bm)}" cy="${y(100-cum(curves[bt],bm))}" r="5" fill="var(--b)"/>`;
+  $('curve').innerHTML=s;
+  $('bSay').textContent=bm<24?'':{all:'两年过去，大多数信封还是封着的。而且越往后，拆开的速度越慢。',yes:'受 FDA 监管的药快多了：大概每五个就拆开一个。监管真的有用。',no:'不受监管的几乎纹丝不动。这类试验的结果，可能就一直不出来了。'}[bt];
+}
+function resetB(){clearInterval(timer);timer=null;bm=0;$('bPlay').disabled=false;drawB()}
+$('bPlay').addEventListener('click',()=>{if(bm>=24)bm=0;$('bPlay').disabled=true;timer=setInterval(()=>{bm++;drawB();if(bm>=24){clearInterval(timer);$('bPlay').disabled=false}},reduce?1:230)});
+$('bReset').addEventListener('click',resetB);
+typeBtns();drawB();
+
+/* ===== 课题 C：分期账单（42 CFR 423.137(c)，整数美分） ===== */
+function bills(x,e,cap){const b=[],U=[];let u=0,paid=0;const C=Math.round(cap*100);for(let t=1;t<=12;t++){const xt=Math.round(x[t-1]*100);let v;
+  if(t<e)v=xt;else if(t===e){v=Math.min(xt,Math.round((C-paid)/(13-e)));u=xt-v}else{v=Math.round((u+xt)/(13-t));u=u+xt-v}
+  b.push(v/100);U.push(u/100);paid+=v}return[b,U]}
+const C0=150,ex=Array(12).fill(C0),[exB,exU]=bills(ex,1,2100);
+/* 猜一猜：1 月开始、1 月分期 */
+$('g4').innerHTML=exB.map((v,i)=>`<div class="m4"><i class="f" title="不分期"></i><i class="s" title="分期"></i><em></em><span>${i+1}月</span></div>`).join('');
+const gIn=$('gIn');const gUpd=()=>$('gOut').textContent='$'+gIn.value;gIn.addEventListener('input',gUpd);gUpd();
+const GM=500;
+$('gGo').addEventListener('click',()=>{
+  [...$('g4').children].forEach((c,i)=>setTimeout(()=>{const v=exB[i];c.children[0].style.height=(C0/GM*100)+'%';c.children[1].style.height=(v/GM*100)+'%';const em=c.children[2];em.textContent='$'+Math.round(v);em.style.bottom=(v/GM*100+2)+'%';em.style.opacity=1},reduce?0:i*180));
+  const dec=exB[11],g=+gIn.value,d=Math.abs(g-dec);
+  setTimeout(()=>{$('gSay').innerHTML=(d<40?'猜得真准！':g<dec?'大多数人都猜得比这低。':'猜高了一点。')+` 12 月要付 <b style="color:var(--c)">$${dec.toFixed(2)}</b>，差不多是每月药费的三倍。前几个月几乎不用付，欠下的钱越滚越多，全挤到了年底。灰柱是不分期，红柱是分期。`},reduce?0:2400);
+});
+/* 一步一步 */
+let si=0,auto=null;
+function drawS(){
+  const t=1+si,rem=13-t,prev=si===0?0:exU[t-2],before=prev+C0,pay=exB[t-1];
+  $('sHead').textContent=`${t} 月 · 还剩 ${rem} 个月 · 没付完的钱：$${before.toFixed(2)}`;
+  const f=$('sFill');f.style.width=Math.min(100,before/GM*100)+'%';
+  f.innerHTML=Array.from({length:si===0?1:rem},(_,i)=>`<b>${i?'':'本月'}</b>`).join('');
+  $('sSay').innerHTML=si===0?'第一个月有个特殊规定：最多付（年度上限 $2,100 − 已付 $0）÷ 12 个月 = $175。这个月的 $150 没超过，就全付了。':
+    si===11?`欠的 $${prev.toFixed(2)} 加上新来的 $150，只剩 12 月这一个月，只能一次付清：<b style="color:var(--c)">$${pay.toFixed(2)}</b>。`:
+    `欠的 $${prev.toFixed(2)} 加上新来的 $150，一共 $${before.toFixed(2)}，分成 ${rem} 份，这个月先付一份：<b>$${pay.toFixed(2)}</b>，剩下的往后挪。`;
+  $('sPaid').innerHTML=exB.slice(0,t).map((v,i)=>`<div>${i+1} 月付 <b>$${v.toFixed(2)}</b></div>`).join('');
+  $('sNext').disabled=si>=11;
+}
+const stopAuto=()=>{clearInterval(auto);auto=null;$('sAuto').textContent='▶ 自动播放'};
+$('sNext').addEventListener('click',()=>{if(si<11){si++;drawS()}});
+$('sAuto').addEventListener('click',()=>{if(auto){stopAuto();return}if(si>=11)si=0;drawS();$('sAuto').textContent='⏸ 暂停';auto=setInterval(()=>{si++;drawS();if(si>=11)stopAuto()},reduce?50:1100)});
+$('sReset').addEventListener('click',()=>{stopAuto();si=0;drawS()});
+drawS();
+/* 自己调：固定 1 月开始用药、1 月分期 */
+const CAP=2100;
+const chart=$('chart');
+for(let i=0;i<12;i++){const d=document.createElement('div');d.className='col';d.innerHTML='<i></i><i></i>';chart.appendChild(d)}
+$('mlab').innerHTML=Array.from({length:12},(_,i)=>`<span>${i+1}月</span>`).join('');
+const cols=[...chart.querySelectorAll('.col')];
+function drawC(){
+  const drug=+$('cD').value,bud=+$('cB').value;
+  $('cDo').textContent='$'+drug;$('cBo').textContent='$'+bud;
+  const x=[];let s=0;for(let t=1;t<=12;t++){const v=Math.min(drug,Math.max(0,CAP-s));x.push(v);s+=v}
+  const plans=[bills(x,13,CAP)[0],bills(x,1,CAP)[0]];
+  const mx=Math.max(bud,...plans.flat())*1.1;
+  cols.forEach((c,i)=>[...c.children].forEach((b,j)=>{b.style.height=(plans[j][i]/mx*100)+'%';b.title=`${i+1} 月：${money(plans[j][i])}`}));
+  $('bud').style.bottom=(bud/mx*100)+'%';$('budL').textContent='付得起 $'+bud;
+  const pk=plans.map(p=>Math.max(...p)),ov=plans.map(p=>p.filter(v=>v>bud+0.005).length);
+  const t=[`最贵的一个月：不分期 ${money(pk[0])}，分期 ${money(pk[1])}。超出预算的月份：不分期 ${ov[0]} 个，分期 ${ov[1]} 个。`];
+  let cs=0;const hit=x.findIndex(v=>(cs+=v)>=CAP-0.01);
+  if(hit>=0&&hit<11)t.push(`药费到 ${hit+1} 月就付满了全年上限，之后不分期就一分不用付，分期却还要接着还。`);
+  else if(pk[1]>drug+1)t.push('每月药费一样，分期后的账单却一路往上涨，12 月最贵。');
+  $('cSay').textContent=t.join('');
+}
+['cD','cB'].forEach(id=>$(id).addEventListener('input',drawC));
+drawC();
+
+/* ===== 小测：一题一题来 ===== */
+const Q=[['打开一份陌生的数据，你第一眼想干嘛？',['把点画到地图上，看哪里挤、哪里空','翻日期和修改记录，看有没有猫腻','找出背后的规则，自己写段代码模拟']],
+['给身边的人做个小工具，你想做哪个？',['输入邮编，告诉你最近的资源在哪','输入一个项目，告诉你还要等多久','输入预算，告诉你什么时候该分期']],
+['哪个“反常识”最想马上验证？',['到处都有试验点，可很多人还是够不着','今天的名单和当年的不一样','每月花一样的钱，分期后 12 月账单反而最贵']],
+['做题时，哪一刻最爽？',['在一堆限制里找到最优的摆法','发现别人算错的地方，自己算准','把绕人的规则写成一个干净的公式']]];
+const ROLE=[['城市规划师','课题 A：住得远，就没机会？','你对“东西该放在哪”很有感觉。从地图和选址聊起吧。','var(--a)','#gate-a'],
+['数据侦探','课题 B：试验做完了，结果呢？','你爱追问“这数靠谱吗”。从拆信封和快照陷阱聊起吧。','var(--b)','#gate-b'],
+['精算师','课题 C：封顶了，账单还会吓人？','你喜欢把规则变成公式、算清楚怎么最划算。从分期账单聊起吧。','var(--c)','#gate-c']];
+let qi=0,sc=[0,0,0];
+function drawQ(){
+  const box=$('qBox');
+  if(qi<Q.length){const[q,o]=Q[qi];
+    box.innerHTML=`<div class="qcard" style="--k:var(--ink)"><div class="prog">${Q.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div><h3>${qi+1}. ${q}</h3>${o.map((t,j)=>`<button type="button" class="opt" data-j="${j}">${t}</button>`).join('')}</div>`;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{sc[+b.dataset.j]++;qi++;drawQ()});
+  }else{const m=Math.max(...sc),top=sc.map((v,i)=>v===m?i:-1).filter(i=>i>=0),r=ROLE[top[0]];
+    box.innerHTML=`<div class="res" style="background:${r[3]}"><p style="margin:0">${top.length>1?'你身上不止一种，最突出的是':'你最像'}</p><h2>${r[0]}</h2><p style="margin-top:10px">${r[2]}</p><p><a href="${r[4]}" style="color:#fff;font-weight:700">回去再玩一次 ${r[1]}</a></p>${top.length>1?`<p>另一个也挺适合你：${top.slice(1).map(i=>ROLE[i][1]).join('、')}</p>`:''}<button type="button" class="opt" id="qAgain" style="margin-top:6px">再测一次</button></div>`;
+    $('qAgain').onclick=()=>{qi=0;sc=[0,0,0];drawQ()};
+  }
+}
+drawQ();
+}
+</script>
+</body>
+</html>
