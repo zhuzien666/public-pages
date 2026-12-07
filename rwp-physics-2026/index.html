@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>从地面飞到火星：三站，三个课题</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* VOICE: 跟一个聪明的高中生边玩边聊，短句，少说教
+   IDEA: 镜头从书包里的保温杯出发往上飞：地面 → 400 公里低轨 → 火星，每站一个“热”的问题
+   PICTURE: 首屏一条从地面斜飞上天的路线，镜头点沿路飞、经过的站亮起；每站一个能上手的玩具（冷却赛跑、给卫星换衣服、开火星刹车）
+   COLOUR and TYPE: 白底深墨；站点色 琥珀 / 靛蓝 / 铁锈红；Noto Serif SC 标题 + Noto Sans SC 正文
+   LAYOUT: 每站一个全宽色带：两三句故事 → 大玩具 → 机制图 → 一句“真实研究里”；最后一题一题的小测 */
+:root{color-scheme:light dark;
+--bg:light-dark(#FCFCFA,#11171E);--ink:light-dark(#15202B,#E8ECEF);--soft:light-dark(#56616C,#A9B4BE);
+--panel:light-dark(#FFFFFF,#19212B);--line:light-dark(#DFE3E7,#2C3642);--sky:light-dark(#EAF0F6,#16202B);
+--a:light-dark(#A85F00,#F5B04F);--b:light-dark(#3949AB,#8C9EFF);--c:light-dark(#B33A1C,#FF8A65);
+--abg:light-dark(#FBF2E4,#2A2114);--bbg:light-dark(#ECEEF9,#191E33);--cbg:light-dark(#FCEBE5,#2B1A16);
+--ok:light-dark(#1E8E5A,#5FD39A);--ground:light-dark(#DCE6D5,#1F2B24);--water:light-dark(#FDE3CF,#4A2A1A);--pcm:light-dark(#EAD9B5,#6B5A3A);--sun:light-dark(#E9A100,#FFC845);--sea:light-dark(#9CC3E6,#2D4F73);--landg:light-dark(#9DC79A,#3C6B45);--hot:light-dark(#D4380D,#FF7A45);--cold:light-dark(#2F6FD6,#7FB0FF)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 'Noto Sans SC',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Noto Serif SC',Georgia,serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900}h2{font-size:clamp(28px,3.8vw,42px)}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:62ch}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+.soft{color:var(--soft)}.note{font-size:13.5px;color:var(--soft)}
+.ga{background:var(--abg);--k:var(--a)}.gb{background:var(--bbg);--k:var(--b)}.gc{background:var(--cbg);--k:var(--c)}
+.gate{border-top:1px solid var(--line)}
+.kicker{font-weight:700;color:var(--k);margin-bottom:8px}
+.story{font-size:18px;margin-top:14px}
+.toy{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,30px);margin-top:26px;box-shadow:0 10px 30px -18px rgba(0,0,0,.25)}
+.toy h3{font-size:21px}
+.real{display:flex;gap:14px;align-items:flex-start;margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px dashed var(--k)}
+.real b{color:var(--k)}
+.role{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:20px;background:var(--k);color:light-dark(#fff,#111);font-weight:700;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:inherit;cursor:pointer}
+.opt{font-size:15px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:transform .15s}
+.opt:active{transform:scale(.96)}
+.opt[aria-pressed=true],.go{background:var(--k);border-color:var(--k);color:light-dark(#fff,#111)}
+.go{font-weight:700;border:0}
+.opt:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--k);outline-offset:2px}
+.sl{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:12px;align-items:center;margin:4px 0}
+.sl label{font-size:15px;color:var(--soft)}.sl output{font-weight:700;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--k);height:34px}
+.score{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:baseline}
+.score .v{font-family:'Noto Serif SC',serif;font-size:clamp(28px,4.2vw,42px);font-weight:900;color:var(--k);line-height:1.1}
+.say{font-size:17px;margin:10px 0 0;min-height:1.7em}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+svg text{font-family:'Noto Sans SC',system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+/* 首屏路线 */
+.route{width:100%;height:auto;display:block;margin-top:24px}
+.route a{cursor:pointer}
+.st circle.glow{opacity:0}
+@keyframes ga{0%,4%,20%,100%{opacity:0}8%,16%{opacity:.45}}
+@keyframes gb{0%,36%,52%,100%{opacity:0}40%,48%{opacity:.45}}
+@keyframes gc{0%,72%,88%,100%{opacity:0}76%,84%{opacity:.45}}
+#sA .glow{animation:ga 10s infinite}#sB .glow{animation:gb 10s infinite}#sC .glow{animation:gc 10s infinite}
+@keyframes tw{50%{opacity:.25}}
+.star{animation:tw 3s infinite}
+/* A：保温杯 */
+.cups{display:flex;gap:22px;justify-content:center;margin-top:6px}
+.cup{text-align:center}
+.cup .glass{width:64px;height:150px;border-radius:12px 12px 18px 18px;border:3px solid var(--line);position:relative;overflow:hidden;margin:0 auto;background:var(--bg)}
+.cup .glass.pcm{border-color:var(--a);box-shadow:inset 0 0 0 5px light-dark(#F2D9A8,#5A4320)}
+.cup .liq{position:absolute;left:0;right:0;bottom:0;height:80%;transition:background .3s}
+.cup .t{font-family:'Noto Serif SC',serif;font-weight:900;font-size:26px;margin-top:6px}
+.cup .h{font-size:14px;color:var(--soft)}
+.cool{width:100%;height:auto;display:block;margin-top:8px}
+.wall{width:100%;height:auto;display:block}
+@keyframes melt{0%,8%{fill:light-dark(#EAD9B5,#6B5A3A)}30%,55%{fill:light-dark(#F3A73B,#D98A1E)}78%,100%{fill:light-dark(#EAD9B5,#6B5A3A)}}
+@keyframes inA{0%,6%{opacity:0}12%,48%{opacity:1}54%,100%{opacity:0}}
+@keyframes outA{0%,54%{opacity:0}60%,94%{opacity:1}100%{opacity:0}}
+.wall .pcmL{animation:melt 8s infinite}
+.ph1{animation:inA 8s infinite}.ph2{animation:outA 8s infinite}
+.caps{position:relative;min-height:9.5em}.caps>div{position:absolute;inset:0}
+@media(prefers-reduced-motion:reduce){.caps{min-height:0}.caps>div{position:static}.ph1,.ph2{opacity:1}}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.wall .ar{stroke-dasharray:8 4;animation:flow .8s linear infinite}
+/* B：卫星 */
+.orbit{width:100%;height:auto;display:block}
+.trace{width:100%;height:auto;display:block;margin-top:8px}
+.ledger{margin-top:14px}
+.lrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14.5px;margin:4px 0}
+.lrow .bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.lrow .bar i{display:block;height:100%;border-radius:8px;transition:width .5s}
+.lrow output{text-align:right;font-weight:700;white-space:nowrap}
+.coats .opt{display:inline-flex;align-items:center;gap:8px}
+.coats .sw{width:16px;height:16px;border-radius:50%;border:1px solid var(--soft)}
+/* C：火星 */
+.mars{width:100%;height:auto;display:block}
+.lim{width:100%;height:auto;display:block;margin-top:6px}
+@keyframes heat{from{opacity:.9}to{opacity:0}}
+/* 小测 */
+.quiz{max-width:720px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:20px;animation:slide .35s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.qcard .opt{display:block;width:100%;text-align:left;margin-top:10px;padding:10px 18px;min-height:52px;border-radius:14px;line-height:1.5}
+.qcard .opt:hover{border-color:var(--ink)}
+.prog{display:flex;gap:6px;margin-bottom:12px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--ink)}
+.res{border-radius:20px;padding:28px;color:light-dark(#fff,#111);animation:slide .4s ease-out}
+.res h2,.res p,.res a{color:inherit}.res p{opacity:.92}
+footer{font-size:13.5px;color:var(--soft);border-top:1px solid var(--line)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.sl{grid-template-columns:minmax(0,1fr) 6em}.sl label{grid-column:1/-1}.lrow{grid-template-columns:6.5em minmax(0,1fr) 4em}.cup .glass{width:54px;height:120px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>从地面飞到火星，如何更好地“控温”？</h1>
+<p class="soft" style="font-size:18px;margin-top:14px">Hi Michael, 我们为你设计了三个课题，并制作了这个小网页带你了解！从你书包里的保温杯出发，先到 400 公里高、绕着地球转的小卫星，再一路飞到火星。每一站都藏着一个课题。先玩一玩，看哪一站你最想弄明白。点站名可以直接跳过去。</p>
+<svg class="route" id="route" viewBox="0 0 1000 300" role="img" aria-label="路线图：从地面的保温杯出发，经过 400 公里高的小卫星，飞到火星">
+<rect x="0" y="0" width="1000" height="300" rx="20" fill="var(--sky)"/>
+<g fill="var(--soft)"><circle class="star" cx="620" cy="40" r="1.8"/><circle class="star" cx="700" cy="150" r="1.5" style="animation-delay:1s"/><circle class="star" cx="760" cy="30" r="1.5" style="animation-delay:2s"/><circle class="star" cx="940" cy="190" r="1.8" style="animation-delay:.5s"/><circle class="star" cx="560" cy="210" r="1.3" style="animation-delay:1.5s"/><circle class="star" cx="820" cy="250" r="1.4" style="animation-delay:2.5s"/><circle class="star" cx="660" cy="100" r="1.2"/></g>
+<path d="M0 262 Q 250 240 500 262 T 1000 262 V300 H0z" fill="var(--ground)"/>
+<path d="M-40 300 Q 420 70 1040 300" fill="none" stroke="var(--b)" stroke-width="1.5" stroke-dasharray="4 8" opacity=".5"/>
+<text x="350" y="148" font-size="12" fill="var(--soft)" text-anchor="middle">400 公里</text>
+<path id="road" d="M120 238 C 220 230, 300 170, 450 135 S 720 70, 860 85" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
+<path d="M120 238 C 220 230, 300 170, 450 135 S 720 70, 860 85" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/>
+<a href="#gate-a" id="sA"><g class="st"><circle class="glow" cx="120" cy="222" r="56" fill="var(--a)"/>
+<rect x="104" y="190" width="32" height="50" rx="7" fill="var(--a)"/><rect x="106" y="182" width="28" height="10" rx="3" fill="var(--a)" opacity=".75"/>
+<path d="M114 176c-3-6 3-8 0-14M126 176c-3-6 3-8 0-14" stroke="var(--a)" stroke-width="2" fill="none" stroke-linecap="round"/>
+<text x="120" y="282" text-anchor="middle" font-size="16" font-weight="700" fill="var(--a)">第一站 · 地面</text></g></a>
+<a href="#gate-b" id="sB"><g class="st"><circle class="glow" cx="450" cy="118" r="56" fill="var(--b)"/>
+<rect x="436" y="104" width="28" height="28" rx="3" fill="var(--b)"/><rect x="398" y="112" width="34" height="12" fill="var(--b)" opacity=".55"/><rect x="468" y="112" width="34" height="12" fill="var(--b)" opacity=".55"/>
+<text x="450" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="var(--b)">第二站 · 低轨道</text></g></a>
+<a href="#gate-c" id="sC"><g class="st"><circle class="glow" cx="880" cy="96" r="62" fill="var(--c)"/>
+<circle cx="880" cy="96" r="38" fill="var(--c)"/><circle cx="868" cy="86" r="7" fill="#000" opacity=".15"/><circle cx="894" cy="108" r="5" fill="#000" opacity=".15"/>
+<text x="880" y="168" text-anchor="middle" font-size="16" font-weight="700" fill="var(--c)">第三站 · 火星</text></g></a>
+<g id="cam"><circle r="10" fill="var(--ink)"/><circle r="4" fill="var(--bg)"/>
+<animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;0.45;0.45;1;1" keyTimes="0;0.2;0.36;0.52;0.72;1"><mpath href="#road"/></animateMotion></g>
+</svg>
+</div>
+</header>
+
+<section id="gate-a" class="band gate ga">
+<div class="wrap">
+<p class="kicker">第一站 · 地面 · 课题 A</p>
+<h2>保温杯能不能“刚刚好”久一点？</h2>
+<p class="story">早上灌进保温杯的开水，第一节课烫得下不了口；到了下午，又只剩温水。能不能让它在“刚好能喝”的温度多待几个小时？有个办法：在杯壁里塞一层会熔化、会凝固的材料，叫相变材料，有点像蜡。</p>
+<div class="toy">
+<h3>冷却赛跑：两个杯子，同时倒进 95 °C 的开水</h3>
+<p class="soft">左边是普通保温杯，右边杯壁里多了 3 毫米相变材料。普通杯落在“能喝区”的时间大约 7.7 小时。</p>
+<div class="sl"><label for="aG">我猜右边能喝</label><input type="range" id="aG" min="4" max="18" step="0.5" value="9"><output id="aGo"></output></div>
+<div class="ctl" id="aWin"></div>
+<div class="two">
+<div><svg class="cool" id="cool" viewBox="0 0 520 300" role="img" aria-label="两个杯子的水温随时间下降的曲线，中间一条带是能喝的温度范围"></svg>
+<div class="legend"><span><i style="background:var(--soft)"></i>普通杯</span><span><i style="background:var(--a)"></i>加相变层</span><span><i style="background:var(--ok);opacity:.35;border-radius:2px"></i>能喝区</span></div></div>
+<div>
+<div class="cups">
+<div class="cup"><div class="glass"><div class="liq" id="liq0"></div></div><div class="t" id="t0">95°</div><div class="h">能喝 <b id="h0">0.0</b> 小时</div></div>
+<div class="cup"><div class="glass pcm"><div class="liq" id="liq1"></div></div><div class="t" id="t1">95°</div><div class="h">能喝 <b id="h1">0.0</b> 小时</div></div>
+</div>
+<p class="note" style="text-align:center;margin-top:8px">已经过了 <b id="aClock">0</b> 小时</p>
+<div class="ctl" style="justify-content:center"><button class="opt go" id="aPlay" type="button">▶ 开跑 24 小时</button></div>
+</div>
+</div>
+<p class="say" id="aSay">先拖滑块猜一个数，再按开跑。</p>
+</div>
+<div class="toy">
+<h3>这是怎么做到的？</h3>
+<div class="two" style="align-items:center">
+<svg class="wall" viewBox="0 0 460 240" role="img" aria-label="杯壁剖面动画：刚倒热水时相变材料吸热熔化；水变凉后它凝固，把热还给水">
+<rect x="20" y="20" width="230" height="190" rx="10" fill="var(--water)"/><text x="135" y="120" text-anchor="middle" font-size="18" fill="var(--ink)">热水</text>
+<rect x="250" y="20" width="10" height="190" fill="var(--soft)"/>
+<rect class="pcmL" x="260" y="20" width="90" height="190" fill="var(--pcm)"/><text x="305" y="226" text-anchor="middle" font-size="13" fill="var(--soft)">相变层</text>
+<rect x="350" y="20" width="10" height="190" fill="var(--soft)"/>
+<rect x="360" y="20" width="70" height="190" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="4 4"/><text x="395" y="226" text-anchor="middle" font-size="13" fill="var(--soft)">真空</text>
+<rect x="430" y="20" width="10" height="190" fill="var(--soft)"/>
+<g class="ph1"><path class="ar" d="M150 70 H 300" stroke="var(--hot)" stroke-width="5" fill="none"/><path d="M296 62 L310 70 L296 78z" fill="var(--hot)"/>
+<path class="ar" d="M150 160 H 300" stroke="var(--hot)" stroke-width="5" fill="none"/><path d="M296 152 L310 160 L296 168z" fill="var(--hot)"/></g>
+<g class="ph2"><path class="ar" d="M300 70 H 150" stroke="var(--a)" stroke-width="5" fill="none" style="animation-direction:reverse"/><path d="M154 62 L140 70 L154 78z" fill="var(--a)"/>
+<path class="ar" d="M300 160 H 150" stroke="var(--a)" stroke-width="5" fill="none" style="animation-direction:reverse"/><path d="M154 152 L140 160 L154 168z" fill="var(--a)"/></g>
+</svg>
+<div class="caps"><div class="ph1"><p class="kicker" style="font-size:19px">① 刚倒开水</p><p>水把热分给相变层，它吸热熔化。太烫的那一段，先被它削掉了。</p></div>
+<div class="ph2"><p class="kicker" style="font-size:19px">② 水凉到 56 °C 左右</p><p>相变层开始凝固，把刚才存的热还给水。水温在这儿停好几个小时。</p></div></div>
+</div>
+</div>
+<div class="real"><div><p style="margin:0">这个功能也有代价：多出的 3 毫米相变层，杯子就少装大约 <b>87 毫升</b>（初步估算）。我们这个研究要做的，是用传热模型把账算清楚，再用一个真杯子在家做一次冷却对比，看模型准不准，以及什么时候这层材料反而不划算。</p><span class="role">选这个，你像个产品工程师</span></div></div>
+</div>
+</section>
+
+<section id="gate-b" class="band gate gb">
+<div class="wrap">
+<p class="kicker">第二站 · 400 公里低轨道 · 课题 B</p>
+<h2>给卫星穿什么颜色的衣服？</h2>
+<p class="story">往上飞 400 公里，遇到一颗只有鞋盒大的小卫星。它一个半小时绕地球一圈，一大半时间晒太阳，剩下的钻进地球的影子里。外面没有空气，热只能靠“发光”进出。你可能知道澳洲的夏天，白车比黑车凉快得多。那在太空里，给卫星穿白衣服会怎样？</p>
+<div class="toy">
+<h3>给卫星换衣服</h3>
+<p class="soft">卫星里的电路板喜欢待在 0–40 °C（示意）。点一件衣服，看它绕一圈温度怎么变。</p>
+<div class="ctl coats" id="bCoat"></div>
+<div class="sl"><label for="bP">卫星里电路发热</label><input type="range" id="bP" min="1" max="20" step="1" value="2"><output id="bPo"></output></div>
+<div class="ctl"><button class="opt" id="bAge" type="button" aria-pressed="false">⏩ 在太空晒几年</button></div>
+<div class="two">
+<div>
+<svg class="orbit" id="orbit" viewBox="0 0 360 300" role="img" aria-label="卫星绕地球一圈的示意动画，左边是太阳，地球右边是影子"></svg>
+</div>
+<div>
+<div class="score"><div><div class="note">现在</div><div class="v" id="bNow">—</div></div><div><div class="note">一圈里最冷 / 最热</div><div style="font-weight:700;font-size:20px" id="bRange">—</div></div></div>
+<svg class="trace" id="trace" viewBox="0 0 360 200" role="img" aria-label="一圈里卫星温度的曲线，绿带是电路板喜欢的温度"></svg>
+</div>
+</div>
+<p class="say" id="bSay"></p>
+<div class="ledger" id="ledger"></div>
+<p class="note">热账本（一圈平均）：进来多少，就得散出去多少。衣服决定两件事：吸进多少阳光，往外“发光”散热有多快。</p>
+</div>
+<div class="real"><div><p style="margin:0">NASA 把一块白漆样片挂在国际空间站外面晒了几年，它吸收阳光的比例从 <b>0.20</b> 涨到了 <b>0.45</b>。这个课题会把几种真实涂层放进同一个模型里比：卫星发热多少时该穿哪件，晒老了以后又会怎样。</p><span class="role">选这个，你是一位卫星热控工程师</span></div></div>
+</div>
+</section>
+
+<section id="gate-c" class="band gate gc">
+<div class="wrap">
+<p class="kicker">第三站 · 火星 · 课题 C</p>
+<h2>去火星想变轨，怎么踩刹车？</h2>
+<p class="story">探测器飞到火星，速度太快，被甩进一个又扁又长的大椭圆轨道。带够燃料刹车太重了，工程师想了个省油的办法：每绕一圈，就从火星大气的最外层擦过去，像手在水面上轻轻一蹭，每次减一点速，几个月把大椭圆收小。蹭得太深会被烤坏，蹭得太浅又要磨好久。</p>
+<div class="toy">
+<h3>你来踩刹车</h3>
+<p class="soft">选每圈擦到离火星地面多高。越低空气越厚，刹得越快，也越烫。安全线是每平方米 2.5 千瓦（示意）。</p>
+<div class="sl"><label for="cH">每圈擦到</label><input type="range" id="cH" min="92" max="120" step="1" value="110"><output id="cHo"></output></div>
+<div class="ctl"><button class="opt go" id="cGo" type="button">▶ 开始刹车</button></div>
+<div class="two">
+<svg class="mars" id="mars" viewBox="0 0 560 300" role="img" aria-label="探测器绕火星的椭圆轨道，每次擦过大气，椭圆就缩小一点"></svg>
+<div>
+<div class="score"><div><div class="note">绕了</div><div class="v" id="cN">0</div><div class="note">圈</div></div><div><div class="note">用了</div><div class="v" id="cD">0</div><div class="note">天</div></div></div>
+<div class="note" style="margin-top:12px">这一圈擦过大气时，每平方米受热</div>
+<div class="lrow" style="grid-template-columns:minmax(0,1fr) 5.5em"><div class="bar" style="position:relative"><i id="cQb" style="width:0;background:var(--c)"></i><span id="cLine" style="position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)"></span></div><output id="cQ">—</output></div>
+<p class="say" id="cSay"></p>
+</div>
+</div>
+</div>
+<div class="toy">
+<h3>探测器越耐热，就一定能够刹得越快吗？</h3>
+<p class="soft">假设工程师能把探测器做得更耐热。每个耐热程度，电脑都替你找最快又不烤坏的高度。不过这个示意模型定了一条底线：火星大气每天都在变，不让低于 95 公里（真实任务的底线要查文献来定）。</p>
+<div class="sl"><label for="cL">探测器能扛住</label><input type="range" id="cL" min="1" max="6" step="0.1" value="1.6"><output id="cLo"></output></div>
+<svg class="lim" id="lim" viewBox="0 0 560 260" role="img" aria-label="耐热上限越高，最快需要的天数越少，到某个点之后不再变"></svg>
+<p class="say" id="cLSay"></p>
+</div>
+<div class="real"><div><p style="margin:0">2001 年，火星奥德赛号就是这样刹车的：擦了 <b>332 圈</b>大气，用了 <b>76 天</b>。这个课题要算的是：什么时候是“怕烫”在卡你，什么时候是“不能再低”在卡你，换挡点在哪，再拿真实任务的数据来对一对。</p><span class="role">选这个，你就是一位火星任务设计师</span></div></div>
+</div>
+</section>
+
+<section class="band" id="quiz">
+<div class="wrap quiz">
+<h2>你更像哪种研究者？</h2>
+<p class="soft" style="margin-top:10px">四道小测验，凭第一感觉点就行。</p>
+<div id="qBox"></div>
+</div>
+<div class="wrap quiz" style="margin-top:44px">
+<h2>下次咱们开会聊聊</h2>
+<ol style="margin-top:14px;font-size:17px">
+<li style="margin-bottom:8px">刚才哪个玩具你多玩了几次？</li>
+<li style="margin-bottom:8px">有没有哪个结果让你想问“那如果改成……呢”？</li>
+<li>动手做实验、写代码跑模拟、推公式，你最想练哪样？</li>
+</ol>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">杯子、卫星和火星刹车都是简化的示意模型，用来帮你找感觉；白漆和奥德赛号的数字来自 NASA 公开资料，其余是初步估算。</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)$('route').pauseAnimations();
+const f1=v=>v.toFixed(1);
+
+/* ===== 课题 A：冷却赛跑（示意模型，按试点量级标定） ===== */
+const TA=22,T1=27*Math.log(59.5/34),D=5.6;
+const cupT=(k,t)=>{if(!k)return TA+73*Math.exp(-t/29);
+  if(t<T1)return TA+59.5*Math.exp(-t/27);
+  if(t<T1+D)return 56-0.4*(t-T1)/D;
+  return TA+33.6*Math.exp(-(t-T1-D)/27)};
+const WINS=[[55,'55–65 °C（大多数人）'],[57,'57–65 °C（爱喝烫一点）']];
+let lo=55,aT=0,aRaf=null;
+const hours=(k,upto)=>{let s=0;for(let t=0;t<upto;t+=0.01){const v=cupT(k,t);if(v>=lo&&v<=65)s+=0.01}return s};
+function winBtns(){const box=$('aWin');box.innerHTML='<span class="note" style="margin-right:4px">能喝区：</span>';WINS.forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=l;b.setAttribute('aria-pressed',String(v===lo));b.onclick=()=>{lo=v;winBtns();resetA();$('aWin').querySelector('[aria-pressed=true]').focus()};box.appendChild(b)})}
+const ax=t=>50+t/24*455,ay=T=>20+(100-T)/80*250;
+function liqCol(T){return T>65?'light-dark(#F7B59C,#8A3A22)':T>=lo?'light-dark(#9FDDBF,#2E6B4F)':'light-dark(#B9D3F2,#2E4A6B)'}
+function drawA(){
+  let s=`<rect x="50" y="${ay(65)}" width="455" height="${ay(lo)-ay(65)}" fill="var(--ok)" opacity=".18"/>`;
+  [20,40,60,80,100].forEach(T=>s+=`<line x1="50" x2="505" y1="${ay(T)}" y2="${ay(T)}" stroke="var(--line)"/><text x="42" y="${ay(T)+4}" font-size="12" text-anchor="end" fill="var(--soft)">${T}°</text>`);
+  [0,6,12,18,24].forEach(t=>s+=`<text x="${ax(t)}" y="290" font-size="12" text-anchor="middle" fill="var(--soft)">${t} 时</text>`);
+  s+=`<text x="500" y="${ay(65)-6}" font-size="12" text-anchor="end" fill="var(--ok)">能喝区</text>`;
+  [0,1].forEach(k=>{const pts=[];for(let t=0;t<=aT+1e-9;t+=0.1)pts.push(ax(t).toFixed(1)+','+ay(cupT(k,t)).toFixed(1));
+    if(pts.length>1)s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${k?'var(--a)':'var(--soft)'}" stroke-width="3" stroke-linejoin="round"/>`});
+  $('cool').innerHTML=s;
+  [0,1].forEach(k=>{const T=cupT(k,aT);$('t'+k).textContent=Math.round(T)+'°';$('liq'+k).style.background=liqCol(T);$('liq'+k).style.height=(k?72:80)+'%';$('h'+k).textContent=f1(hours(k,aT))});
+  $('aClock').textContent=Math.floor(aT);
+}
+function resetA(){cancelAnimationFrame(aRaf);aRaf=null;aT=0;$('aPlay').disabled=false;$('aSay').textContent='先拖滑块猜一个数，再按开跑。';drawA()}
+$('aG').addEventListener('input',()=>$('aGo').textContent=$('aG').value+' 小时');$('aGo').textContent=$('aG').value+' 小时';
+$('aPlay').addEventListener('click',()=>{
+  aT=0;$('aPlay').disabled=true;$('aSay').textContent='';
+  const t0=performance.now(),dur=reduce?1:6500;
+  const step=now=>{aT=Math.min(24,(now-t0)/dur*24);drawA();if(aT<24)aRaf=requestAnimationFrame(step);else{$('aPlay').disabled=false;endA()}};
+  aRaf=requestAnimationFrame(step);
+});
+function endA(){
+  const h0=hours(0,24),h1=hours(1,24),g=+$('aG').value;
+  let t;
+  if(lo===55)t=(Math.abs(g-h1)<1.5?'猜得真准！':g<h1?'比你猜的还多！':'没你猜的那么多。')+` 加了相变层，能喝的时间从 ${f1(h0)} 小时变成 <b style="color:var(--a)">${f1(h1)} 小时</b>。不过注意看曲线：右边刚倒水就掉到 80 °C 出头，太烫的那段被它“吃掉”了。现在把能喝区换成“爱喝烫一点”，再跑一次。`;
+  else t=`反转了：普通杯 ${f1(h0)} 小时，加相变层只有 <b style="color:var(--a)">${f1(h1)} 小时</b>。它在 56 °C 左右放热，可你嫌 56 °C 太凉，它就帮不上忙，还因为少装了水、开头吸走一大口热，反而亏了。什么条件下划算、什么条件下亏，正是研究要算清楚的。`;
+  $('aSay').innerHTML=t;
+}
+winBtns();drawA();
+
+/* ===== 课题 B：卫星换衣服（单节点示意模型，β=0，400 km） ===== */
+const COATS=[{n:'白漆',a:.20,e:.90,c:'#F2F2EE',aged:.45},{n:'黑漆',a:.95,e:.88,c:'#26292D'},{n:'镀银特氟龙',a:.08,e:.78,c:'#CFD8DE'},{n:'光铝（什么都不涂）',a:.15,e:.05,c:'#9AA4AB'}];
+const SIG=5.67e-8,AREA=0.06,AP=0.015,AF=0.02,CAP=1200,PER=5520,PHI=70.2*Math.PI/180,NPT=184;
+let ci=-1,aged=false,res=null,bRaf=null,th0=performance.now();
+const sunlit=th=>{let d=Math.abs(((th-Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI));d=Math.min(d,2*Math.PI-d);return d>=PHI};
+function flows(a,e,P,th){const sl=sunlit(th);return[sl?a*1361*AP:0,sl?a*1361*.3*AF*Math.max(0,Math.cos(th)):0,e*237*AF,P]}
+function simB(c,P){
+  const a=(aged&&c.aged)?c.aged:c.a,e=c.e,dt=10,N=PER/dt;
+  let avg=[0,0,0,0];for(let i=0;i<N;i++){const f=flows(a,e,P,i/N*2*Math.PI);f.forEach((v,j)=>avg[j]+=v/N)}
+  const tin=avg.reduce((x,y)=>x+y,0);let T=Math.pow(tin/(e*SIG*AREA),.25);
+  const out=[];for(let o=0;o<14;o++)for(let i=0;i<N;i++){const f=flows(a,e,P,i/N*2*Math.PI);T+=dt*(f[0]+f[1]+f[2]+f[3]-e*SIG*AREA*T**4)/CAP;
+    if(o===13&&i%3===0)out.push(T-273.15)}
+  return{T:out,avg,tin,a,e};
+}
+function coatBtns(){const box=$('bCoat');box.innerHTML='';COATS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=`<span class="sw" style="background:${c.c}"></span>${c.n}`;b.setAttribute('aria-pressed',String(i===ci));b.onclick=()=>{ci=i;coatBtns();runB();$('bCoat').querySelector('[aria-pressed=true]').focus()};box.appendChild(b)})}
+const cx=180,cy=150,OR=112,ER=Math.round(OR*Math.sin(PHI));
+function orbitBase(col){
+  return `<defs><linearGradient id="shd" x1="0" x2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity=".22"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0"/></linearGradient></defs>
+  <rect x="${cx}" y="${cy-ER}" width="180" height="${2*ER}" fill="url(#shd)"/>
+  <g stroke="var(--sun)" stroke-width="3" stroke-linecap="round"><line x1="8" y1="60" x2="40" y2="60"/><line x1="8" y1="150" x2="40" y2="150"/><line x1="8" y1="240" x2="40" y2="240"/></g>
+  <circle cx="0" cy="150" r="22" fill="#FFC845"/><text x="8" y="290" font-size="12" fill="var(--soft)">太阳光</text>
+  <circle cx="${cx}" cy="${cy}" r="${OR}" fill="none" stroke="var(--line)" stroke-dasharray="3 6"/>
+  <circle cx="${cx}" cy="${cy}" r="${ER}" fill="var(--sea)"/><path d="M${cx-40} ${cy-30}q20-14 40-4t30 18q-10 20-30 14t-40-8z" fill="var(--landg)" opacity=".8"/>
+  <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" fill="var(--ink)">地球</text>
+  <text x="${cx+150}" y="${cy-ER-6}" text-anchor="end" font-size="12" fill="var(--soft)">影子</text>
+  <g id="sat"><rect x="-9" y="-9" width="18" height="18" rx="2" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/></g>`;
+}
+let TMAX=160;
+const ty=T=>16+(TMAX-Math.max(-80,Math.min(TMAX,T)))/(TMAX+80)*160,tx=i=>40+i/(NPT-1)*310;
+function drawTrace(k){
+  let s=`<rect x="40" y="${ty(40)}" width="310" height="${ty(0)-ty(40)}" fill="var(--ok)" opacity=".18"/>`;
+  (()=>{const st=TMAX>240?80:40,a=[];for(let v=-80;v<=TMAX;v+=st)a.push(v);return a})().forEach(T=>s+=`<line x1="40" x2="350" y1="${ty(T)}" y2="${ty(T)}" stroke="var(--line)"/><text x="34" y="${ty(T)+4}" font-size="11" text-anchor="end" fill="var(--soft)">${T}°</text>`);
+  const x0=40+(Math.PI-PHI)/(2*Math.PI)*310,x1=40+(Math.PI+PHI)/(2*Math.PI)*310;
+  s+=`<rect x="${x0}" y="16" width="${x1-x0}" height="160" fill="var(--ink)" opacity=".06"/><text x="${(x0+x1)/2}" y="194" font-size="11" text-anchor="middle" fill="var(--soft)">在影子里</text><text x="60" y="194" font-size="11" fill="var(--soft)">晒太阳</text>`;
+  if(res){s+=`<polyline points="${res.T.map((T,i)=>tx(i).toFixed(1)+','+ty(T).toFixed(1)).join(' ')}" fill="none" stroke="var(--b)" stroke-width="3"/>`;
+    s+=`<circle id="tdot" cx="${tx(k)}" cy="${ty(res.T[k])}" r="6" fill="var(--b)" stroke="var(--panel)" stroke-width="2"/>`}
+  $('trace').innerHTML=s;
+}
+function ledger(){
+  if(!res){$('ledger').innerHTML='';return}
+  const names=['太阳直射','地球反光','地球红外','电路发热'],cols=['var(--sun)','#7FA9D6','var(--hot)','var(--b)'];
+  const mx=Math.max(res.tin,8);
+  $('ledger').innerHTML=res.avg.map((v,i)=>`<div class="lrow"><span>进：${names[i]}</span><div class="bar"><i style="width:${v/mx*100}%;background:${cols[i]}"></i></div><output>${f1(v)} W</output></div>`).join('')+
+  `<div class="lrow"><span>出：发光散热</span><div class="bar"><i style="width:${res.tin/mx*100}%;background:var(--ink)"></i></div><output>${f1(res.tin)} W</output></div>`;
+}
+function runB(){
+  $('bPo').textContent=$('bP').value+' 瓦';
+  if(ci<0){$('bSay').textContent='澳洲的夏天，白车比黑车凉快。那太空里呢？先点一件衣服。';$('orbit').innerHTML=orbitBase('var(--panel)');drawTrace(0);return}
+  const c=COATS[ci],P=+$('bP').value;res=simB(c,P);
+  const mn=Math.min(...res.T),mx=Math.max(...res.T);TMAX=Math.max(160,Math.ceil((mx+20)/80)*80);
+  $('orbit').innerHTML=orbitBase(c.c);drawTrace(0);
+  $('bRange').innerHTML=`<span style="color:var(--cold)">${Math.round(mn)}°</span> / <span style="color:var(--hot)">${Math.round(mx)}°</span>`;
+  let t=mx<0?'太冷了！整圈都在 0 °C 以下，掉出了示意的温度带。':mn>40?'太热了！整圈都超过 40 °C，冲出了示意的温度带。':(mn>=0&&mx<=40)?'刚刚好，整圈都在 0–40 °C 之间。':mn<0?'有一段掉到 0 °C 以下，差一点。':'有一段超过 40 °C，差一点。';
+  const others=COATS.map((o,i)=>i===ci?null:[o.n,simB(o,P).T]).filter(Boolean),avgT=T=>T.reduce((x,y)=>x+y,0)/T.length,me=avgT(res.T);
+  const colder=others.filter(o=>avgT(o[1])<me-1).map(o=>o[0]),warmer=others.filter(o=>avgT(o[1])>me+1).map(o=>o[0]),tied=others.filter(o=>Math.abs(avgT(o[1])-me)<=1).map(o=>o[0]);
+  const why=['白漆几乎不吸阳光，往外散热却很快。','黑漆吸的阳光最多。','镀银特氟龙吸的阳光最少，散热也快。','光铝反光，可它几乎不往外散热，热进来出不去，越积越烫。亮闪闪的不一定凉快。'][ci];
+  let hint=why+(colder.length&&warmer.length?` 同样的电路发热下，它比${warmer.join('、')}冷，比${colder.join('、')}暖。`:!colder.length&&!tied.length?' 同样的电路发热下，它是四件里最冷的。':!warmer.length&&!tied.length?' 同样的电路发热下，它是四件里最热的。':!colder.length?` 同样的电路发热下，它和${tied.join('、')}差不多，都是最冷的一档。`:` 同样的电路发热下，它和${tied.join('、')}差不多，都是最热的一档。`)+(tied.length&&colder.length&&warmer.length?` 和${tied.join('、')}差不多。`:'');
+  if(ci===0&&aged)hint=`晒了几年，白漆变黄，吸收阳光的比例从 0.20 涨到 0.45，卫星暖和多了。`;
+  else if(ci<2)hint+=' 拖一拖电路发热，看哪件衣服更合适会不会换。';
+  if(aged&&ci!==0)t+=' 这个示意只给白漆做了“晒几年”（NASA 有实测数据），这件衣服没有变化。';
+  $('bSay').textContent=t+' '+hint;
+  ledger();
+}
+function animB(now){
+  const ph=((now-th0)/(reduce?1e9:7000))%1,th=ph*2*Math.PI,k=Math.min(NPT-1,Math.round(ph*(NPT-1)));
+  const s=$('sat');if(s){const x=cx-OR*Math.cos(th),y=cy-OR*Math.sin(th);s.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(ph*720).toFixed(0)})`);s.style.opacity=sunlit(th)?1:.55}
+  if(res){const d=$('tdot');if(d){d.setAttribute('cx',tx(k));d.setAttribute('cy',ty(res.T[k]))}$('bNow').textContent=Math.round(res.T[k])+' °C'}
+  bRaf=requestAnimationFrame(animB);
+}
+$('bP').addEventListener('input',runB);
+$('bAge').addEventListener('click',()=>{aged=!aged;$('bAge').setAttribute('aria-pressed',String(aged));$('bAge').textContent=aged?'↺ 回到刚发射':'⏩ 在太空晒几年';runB()});
+coatBtns();runB();bRaf=requestAnimationFrame(animB);
+
+/* ===== 课题 C：火星大气刹车（示意模型） ===== */
+const MU=4.2828e13,RM=3389.5e3,CDA=0.035,RHO100=3.5e-8,HS=10e3,RA0=25000e3,REND=1000e3,LIMIT=2500,FLOOR=95;
+function brake(hk){const rp=RM+hk*1e3,rho=RHO100*Math.exp(-(hk*1e3-100e3)/HS);let ra=RM+RA0,t=0;const P=[];
+  while(ra-RM>REND&&P.length<6000){const a=(rp+ra)/2,vp=Math.sqrt(MU*(2/rp-1/a)),q=.5*rho*vp**3;
+    t+=2*Math.PI*Math.sqrt(a**3/MU);const dv=CDA*rho*vp*Math.sqrt(2*Math.PI*rp*HS),v2=vp-dv,a2=1/(2/rp-v2*v2/MU);P.push({ra,q,t});ra=2*a2-rp}
+  P.push({ra,q:0,t});return P}
+const MX=110,MY=150,MS=40/RM;
+function marsSvg(ra,glow,hk){
+  const rpD=46+(hk-92)*0.25,raD=Math.max(rpD+4,ra*MS),a=(rpD+raD)/2,b=Math.sqrt(rpD*raD),ecx=MX-rpD+a;
+  return `<circle cx="${MX}" cy="${MY}" r="52" fill="var(--c)" opacity=".12"/><circle cx="${MX}" cy="${MY}" r="46" fill="var(--c)" opacity=".18"/>
+  <circle cx="${MX}" cy="${MY}" r="40" fill="var(--c)"/><circle cx="${MX-12}" cy="${MY-10}" r="7" fill="#000" opacity=".15"/><circle cx="${MX+14}" cy="${MY+12}" r="5" fill="#000" opacity=".15"/>
+  <text x="${MX}" y="${MY+72}" text-anchor="middle" font-size="12" fill="var(--soft)">火星（大气层画厚了）</text>
+  <ellipse cx="${ecx.toFixed(1)}" cy="${MY}" rx="${a.toFixed(1)}" ry="${b.toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="${(MX-rpD).toFixed(1)}" cy="${MY}" r="${(6+12*glow).toFixed(1)}" fill="var(--hot)" opacity="${(0.25+0.6*glow).toFixed(2)}"/>
+  <circle cx="${(MX-rpD).toFixed(1)}" cy="${MY}" r="5" fill="var(--ink)"/>
+  <text x="${(MX-rpD-10).toFixed(1)}" y="${MY-16}" text-anchor="end" font-size="12" fill="var(--soft)">擦过大气</text>`;
+}
+const kw=q=>(q/1000).toFixed(1);
+$('cLine').style.left=(LIMIT/5000*100)+'%';
+let cRaf=null;
+function setQ(q){$('cQb').style.width=Math.min(100,q/5000*100)+'%';$('cQb').style.background=q>LIMIT?'var(--hot)':'var(--c)';$('cQ').textContent=kw(q)+' 千瓦/米²'}
+function idleC(){const hk=+$('cH').value;$('cHo').textContent=hk+' 公里';$('mars').innerHTML=marsSvg(RM+RA0,0,hk);$('cN').textContent=0;$('cD').textContent=0;setQ(0);
+  $('cSay').textContent=hk<FLOOR?'低于 95 公里太冒险：火星大气每天都在变，说不定哪天突然变厚。':'选好高度，按开始。'}
+$('cH').addEventListener('input',()=>{cancelAnimationFrame(cRaf);$('cGo').disabled=false;idleC()});
+$('cGo').addEventListener('click',()=>{
+  const hk=+$('cH').value;if(hk<FLOOR){$('cSay').textContent='低于 95 公里太冒险，往上挪一点再试。';return}
+  const P=brake(hk);$('cGo').disabled=true;
+  if(P[0].q>LIMIT){$('mars').innerHTML=marsSvg(P[0].ra,1,hk);setQ(P[0].q);$('cN').textContent=1;$('cD').textContent=f1(P[0].t/86400);
+    $('cSay').innerHTML=`第一圈就烤坏了：受热 <b>${kw(P[0].q)} 千瓦/米²</b>，超过安全线 2.5 千瓦/米²。往高处挪一点。`;$('cGo').disabled=false;return}
+  const t0=performance.now(),dur=reduce?1:6000,n=P.length-1;
+  const step=now=>{const f=Math.min(1,(now-t0)/dur),i=Math.min(n,Math.floor(Math.pow(f,.6)*n)),p=P[i];
+    $('mars').innerHTML=marsSvg(p.ra,i<n?Math.min(1,p.q/LIMIT):0,hk);setQ(i<n?p.q:0);$('cN').textContent=Math.min(i+1,n);$('cD').textContent=Math.round(p.t/86400);
+    if(f<1)cRaf=requestAnimationFrame(step);else{$('cGo').disabled=false;
+      const best=FASTEST(LIMIT),d=P[n].t/86400;
+      $('cSay').innerHTML=`刹完了！轨道最远点从 2.5 万公里降到 1000 公里，绕了 <b>${n}</b> 圈，用了 <b>${Math.round(d)}</b> 天，最烫的一圈 ${kw(P[0].q)} 千瓦/米²。`+(hk>best.h+0.5?` 还能再往下挪一点：${best.h} 公里只要大约 ${Math.round(best.d)} 天。`:' 这差不多是不烤坏的前提下最快的了。')}};
+  cRaf=requestAnimationFrame(step);
+});
+/* 耐热上限 → 最快工期 */
+const TAB=[];for(let h=FLOOR;h<=125;h+=0.5){const P=brake(h);TAB.push({h,q:P[0].q,d:P[P.length-1].t/86400})}
+function FASTEST(lim){const ok=TAB.filter(r=>r.q<=lim);return ok.length?ok.reduce((x,y)=>y.d<x.d?y:x):null}
+const KNEE=TAB[0].q/1000;
+const lx=L=>60+(L-1)/5*470,ly=d=>20+(1-Math.min(d,250)/250)*200;
+function drawLim(){
+  const L=+$('cL').value;$('cLo').textContent=L.toFixed(1)+' 千瓦/米²';
+  let s='';[0,50,100,150,200,250].forEach(d=>s+=`<line x1="60" x2="530" y1="${ly(d)}" y2="${ly(d)}" stroke="var(--line)"/><text x="52" y="${ly(d)+4}" font-size="11" text-anchor="end" fill="var(--soft)">${d}</text>`);
+  [1,2,3,4,5,6].forEach(v=>s+=`<text x="${lx(v)}" y="240" font-size="11" text-anchor="middle" fill="var(--soft)">${v}</text>`);
+  s+=`<text x="530" y="256" font-size="11" text-anchor="end" fill="var(--soft)">能扛住的受热（千瓦/平方米）</text><text x="60" y="12" font-size="11" fill="var(--soft)">最快要几天</text>`;
+  const pts=[];for(let v=1;v<=6.001;v+=0.05){const b=FASTEST(v*1000);if(b)pts.push(lx(v).toFixed(1)+','+ly(b.d).toFixed(1))}
+  s+=`<rect x="${lx(KNEE)}" y="20" width="${lx(6)-lx(KNEE)}" height="200" fill="var(--ink)" opacity=".05"/>`;
+  s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--c)" stroke-width="3"/>`;
+  s+=`<line x1="${lx(KNEE)}" x2="${lx(KNEE)}" y1="20" y2="220" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${lx(KNEE)+6}" y="40" font-size="12" fill="var(--ink)">换挡点</text>`;
+  const b=FASTEST(L*1000);if(b)s+=`<circle cx="${lx(L)}" cy="${ly(b.d)}" r="7" fill="var(--c)" stroke="var(--panel)" stroke-width="2"/>`;
+  $('lim').innerHTML=s;
+  $('cLSay').textContent=b?(L<KNEE?`最快 ${Math.round(b.d)} 天，擦到 ${b.h} 公里。现在卡你的是“怕烫”：再耐热一点，就能蹭得更深、更快。`:`最快 ${Math.round(b.d)} 天，已经贴着示意的 95 公里底线了。现在卡你的是“不能再低”：再耐热也快不了。`):'';
+}
+$('cL').addEventListener('input',drawLim);
+idleC();drawLim();
+
+/* ===== 小测 ===== */
+const Q=[['看到一个新东西，你第一反应是？',['拆开看看，能不能改得更好用','摸摸烫不烫，想想热从哪儿跑掉的','想它要怎么从 A 送到 B，走哪条路最快']],
+['如果能去一个地方实习，你选？',['做水杯、小家电的设计公司','造小卫星的大学实验室','航天局的任务控制中心']],
+['哪个“反常识”最想马上验证？',['杯子加一层材料，有时候反而更亏','太空里穿白衣服会冻坏','刹车踩得越狠越快，可踩太狠会烤坏']],
+['做题时，哪一刻最爽？',['在家做个实验，数据和模型对上了','把一堆选项排出个高低','找到“再快就不行了”的那个临界点']]];
+const ROLE=[['产品工程师','课题 A：保温杯能不能“刚刚好”久一点','你喜欢把身边的东西改得更好用。从冷却赛跑聊起吧。','var(--a)','#gate-a'],
+['卫星热控工程师','课题 B：给卫星穿什么颜色的衣服','你爱比较、爱刨根问底。从给卫星换衣服聊起吧。','var(--b)','#gate-b'],
+['任务设计师','课题 C：在火星踩刹车，能踩多狠','你对极限和取舍很敏感。从火星刹车聊起吧。','var(--c)','#gate-c']];
+let qi=0,sc=[0,0,0];
+function drawQ(){
+  const box=$('qBox');
+  if(qi<Q.length){const[q,o]=Q[qi];
+    box.innerHTML=`<div class="qcard" style="--k:var(--ink)"><div class="prog">${Q.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div><h3 tabindex="-1" id="qH">${qi+1}. ${q}</h3>${o.map((t,j)=>`<button type="button" class="opt" data-j="${j}">${t}</button>`).join('')}</div>`;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{sc[+b.dataset.j]++;qi++;drawQ();$('qH').focus()});
+  }else{const m=Math.max(...sc),top=sc.map((v,i)=>v===m?i:-1).filter(i=>i>=0),r=ROLE[top[0]],tie=top.length>1;
+    box.innerHTML=`<div class="res" style="background:${tie?'var(--ink)':r[3]}"><p style="margin:0">${tie?'你同样像这'+(top.length===2?'两':'三')+'种：':'你最像'}</p><h2 tabindex="-1" id="qH">${top.map(i=>ROLE[i][0]).join(' / ')}</h2><p style="margin-top:10px">${tie?'几站都合你胃口，挑你刚才玩得最久的那一站聊起吧。':r[2]}</p>${top.map(i=>`<p><a href="${ROLE[i][4]}" style="font-weight:700">回去再玩一次 ${ROLE[i][1]}</a></p>`).join('')}<button type="button" class="opt" id="qAgain" style="margin-top:6px">再测一次</button></div>`;
+    $('qAgain').onclick=()=>{qi=0;sc=[0,0,0];drawQ();$('qH').focus()};
+  }
+}
+drawQ();
+}
+</script>
+</body>
+</html>
